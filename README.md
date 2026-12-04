@@ -3,6 +3,8 @@
 Projet réalisé dans le cadre de la **Nuit de l'Info 2026**.  
 Le joueur passe un interrogatoire de **5 à 8 tours** face au **Conservateur** du Musée des Réussites de l'Humanité (2006 → 2046) afin de prouver s'il est un humain ou s'il fait répondre une IA.
 
+# Application en ligne : https://to-ai-or-not-to-be.onrender.com/
+
 ## Aperçu et fonctionnalités
 
 * **Thème « Portique du Musée 2046 »** : interface sans framework (HTML/CSS/JS natifs), ambiance nuit profonde, accents cyan et or holographique, frise temporelle 2006 → 2046 et mise en page responsive.
@@ -59,7 +61,6 @@ Le joueur passe un interrogatoire de **5 à 8 tours** face au **Conservateur** d
 
 ## Déploiement (Render)
 
-* **Application en ligne** : `https://to-ai-or-not-to-be.onrender.com/`
 * **Dépôt** : branche `main` (déploiement manuel ou automatique sur Render après un `git push`).
 * **Root Directory** : `backend`
 * **Build Command** : `npm install`
