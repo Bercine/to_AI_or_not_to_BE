@@ -29,13 +29,29 @@ const TRAP_WORDS = [
   "escargot",
   "boussole",
   "thermos",
+  "cactus",
+  "spaghetti",
+  "horloge",
+  "bouteille",
 ];
 
 const STARTERS = [
-  "Commence par une remarque sur l'heure qu'il est ou l'ambiance du moment, puis pose une question concrète sur un objet ou un réflexe du quotidien.",
-  "Accueille le joueur brièvement et pose une question sur les transports, les déplacements ou une petite galère récente (sans parler de repas).",
-  "Accueille le joueur brièvement et pose une question tranchée sur une habitude du matin ou du soir (sans parler de ce qu'il a mangé).",
-  "Accueille le joueur brièvement et pose une question concrète sur un truc qu'il a toujours dans ses poches, son sac ou sur son bureau.",
+  "Quel est le truc le plus stupide que tu aies fait par pure flemme ?",
+  "Quel plat que tout le monde adore te dégoûte vraiment ?",
+  "Raconte une petite honte ou un moment gênant qui te revient sans raison.",
+  "Quel réflexe ou manie ridicule as-tu gardé depuis l'enfance ?",
+  "Quelle est la pire décision que tu aies prise cette année et comment tu la défends ?",
+  "Quelle odeur ou quel bruit te rend nostalgique sur le coup ?",
+  "Quel est le débat le plus inutile dans lequel tu t'es déjà pris la tête ?",
+  "Quel truc tu fais quand personne ne regarde mais que tu nierais si on te voyait ?",
+];
+
+const TURN_ANGLES = [
+  "Teste la cohérence d'un détail précis de sa réponse précédente.",
+  "Change de registre par rapport au tour d'avant pour éviter la routine.",
+  "Demande une précision concrète, chiffrée ou sensorielle plutôt qu'une généralité.",
+  "Prends-le légèrement à contre-pied sur ce qu'il vient d'affirmer.",
+  "Observe si sa façon d'écrire correspond à une réaction spontanée ou à une réponse préparée.",
 ];
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -47,6 +63,10 @@ function pickTrapWord() {
 
 function pickStarter() {
   return STARTERS[Math.floor(Math.random() * STARTERS.length)];
+}
+
+function pickTurnAngle(turn) {
+  return TURN_ANGLES[(turn - 1 + Math.floor(Math.random() * TURN_ANGLES.length)) % TURN_ANGLES.length];
 }
 
 function normalize(str) {
@@ -71,7 +91,8 @@ async function generateWithFallback(contents, retriesPerModel = 2) {
           contents,
           config: {
             systemInstruction: SYSTEM_PROMPT,
-            temperature: 0.9,
+            temperature: 1.15,
+            topP: 0.95,
           },
         });
         return { response, model };
@@ -142,36 +163,32 @@ function analyzeTurn(message, telemetry = {}, trapWord) {
 }
 
 function parseModelReply(rawText) {
-  const verdictMatch = rawText.match(/\[VERDICT:(HUMAIN|IA)\]/i);
+  const verdictMatch = rawText.match(/\[\s*VERDICT\s*:\s*(HUMAIN|IA)\s*\]/i);
   const verdict = verdictMatch ? verdictMatch[1].toUpperCase() : null;
 
   const cleanReply = rawText
     .replace(/<<<MOTEUR:[\s\S]*?>>>/g, "")
-    .replace(/\[VERDICT:(HUMAIN|IA)\]/gi, "")
+    .replace(/\[\s*VERDICT\s*:\s*(HUMAIN|IA)\s*\]/gi, "")
     .trim();
 
   return { reply: cleanReply, verdict };
 }
 
 function buildEngineNote({ turn, suspicionScore, signals }) {
-  const parts = [`Tour ${turn}/${MAX_TURNS}.`];
+  const parts = [`Tour ${turn}/${MAX_TURNS}.`, pickTurnAngle(turn)];
 
   if (turn < MIN_TURNS) {
-    parts.push("Ne donne AUCUN verdict maintenant. Pose une seule question.");
+    parts.push("Aucun verdict.");
   } else if (turn < MAX_TURNS) {
-    parts.push(
-      "Tu peux rendre ton verdict [VERDICT:HUMAIN] ou [VERDICT:IA] si tu es confiant, sinon continue l'enquête."
-    );
+    parts.push("Tu peux conclure avec [VERDICT: HUMAIN] ou [VERDICT: IA] si tu as assez d'éléments, sinon continue.");
   } else {
-    parts.push(
-      "Dernier tour obligatoire : rends ton verdict final maintenant et termine par [VERDICT:HUMAIN] ou [VERDICT:IA]."
-    );
+    parts.push("Dernier tour : rends ton verdict final et termine par [VERDICT: HUMAIN] ou [VERDICT: IA].");
   }
 
   if (suspicionScore > 0) {
     const details = [...signals].join(" ; ");
     parts.push(
-      `Score de suspicion technique : ${suspicionScore}/100 (${details}). Utilise ces indices pour orienter ton doute ou taquiner subtilement, sans jamais mentionner le système technique ni le score.`
+      `Indices télémétrie/pièges (score ${suspicionScore}/100) : ${details}. Exploite-les subtilement sans citer le score ni le code.`
     );
   }
 
@@ -192,7 +209,7 @@ app.post("/api/start", async (_req, res) => {
       role: "user",
       parts: [
         {
-          text: `<<<MOTEUR: Début de la partie (tour 0/8). ${starterHint} Aucun verdict.>>>`,
+          text: `<<<MOTEUR: Début (tour 0/8). Accueille au portique et lance cette idée à ta façon : "${starterHint}" Aucun verdict.>>>`,
         },
       ],
     };
