@@ -3,37 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>To IA or not to BE</title>
+  <meta name="theme-color" content="#050a14" />
+  <title>To IA or not to BE — Portique du Musée 2046</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050a14'/%3E%3Cpath d='M12 26 32 12l20 14zM16 30h6v18h-6zM29 30h6v18h-6zM42 30h6v18h-6zM10 52h44v4H10z' fill='%23f5c96b'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
   <main class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <h1>To IA or not to BE</h1>
-        <p class="subtitle">Interrogatoire en cours — prouve que tu es humain.</p>
+        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="29" class="emblem-ring" />
+          <path class="emblem-fill" d="M12 26 32 12l20 14zM16 30h6v18h-6zM29 30h6v18h-6zM42 30h6v18h-6zM10 52h44v4H10z" />
+        </svg>
+        <div class="brand-text">
+          <p class="kicker">Musée des Réussites de l'Humanité · 2006 → 2046</p>
+          <h1>To IA or not to BE</h1>
+          <p class="subtitle">Portique d'authentification — le Conservateur doute de ta nature. Prouve que tu es humain pour franchir l'entrée.</p>
+        </div>
       </div>
+
       <div class="controls">
         <span id="turn-badge" class="badge">Tour 0/8</span>
-        <button id="restart-btn" type="button" class="btn btn-secondary">Recommencer</button>
-        <button id="quit-btn" type="button" class="btn btn-danger">Quitter</button>
+        <button id="restart-btn" type="button" class="btn btn-secondary">Recommencer la visite</button>
+        <button id="quit-btn" type="button" class="btn btn-danger">Quitter le musée</button>
       </div>
     </header>
 
+    <div class="timeline" aria-hidden="true">
+      <span>2006</span>
+      <span class="timeline-track"></span>
+      <span>2046</span>
+    </div>
+
     <div id="verdict-banner" class="verdict-banner hidden" role="status" aria-live="polite"></div>
 
-    <section id="chat" class="chat-feed" aria-live="polite"></section>
+    <p class="hall-label">Hall d'accueil · Salle 00 — Contrôle d'accès</p>
+    <section id="chat" class="chat-feed" aria-live="polite" aria-label="Interrogatoire du Conservateur"></section>
 
     <form id="chat-form" class="composer">
       <textarea
         id="user-input"
         rows="2"
-        placeholder="Écris ta réponse ici…"
+        placeholder="Réponds au Conservateur…"
         autocomplete="off"
         spellcheck="true"
+        aria-label="Ta réponse"
       ></textarea>
-      <button id="send-btn" type="submit" class="btn btn-primary">Envoyer</button>
+      <button id="send-btn" type="submit" class="btn btn-primary">Répondre</button>
     </form>
+
+    <p class="memory-fade">Souvenirs du futur : en cours d'effacement…</p>
   </main>
 
   <script src="app.js"></script>

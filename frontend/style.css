@@ -1,17 +1,29 @@
+/* ==========================================================
+   To IA or not to BE — Portique du Musée des Réussites 2046
+   Thème : musée du futur (or holographique + cyan sur nuit profonde)
+   Les classes / ids utilisés par app.js sont conservés.
+   ========================================================== */
+
 :root {
-  --bg: #0b0f17;
-  --surface: #131a26;
-  --surface-2: #1b2434;
-  --border: #28354b;
-  --text: #e6edf7;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
-  --human: #16a34a;
-  --ai: #dc2626;
-  --radius: 14px;
+  --bg: #050a14;
+  --surface: rgba(14, 22, 38, 0.82);
+  --surface-2: #162235;
+  --border: #243652;
+  --text: #e8f0ff;
+  --muted: #8da2c0;
+
+  --accent: #22d3ee;          /* cyan hologramme */
+  --accent-hover: #06b6d4;
+  --gold: #f5c96b;            /* or du musée */
+  --gold-soft: rgba(245, 201, 107, 0.16);
+
+  --danger: #f43f5e;
+  --danger-hover: #e11d48;
+  --human: #34d399;
+  --ai: #f43f5e;
+
+  --radius: 16px;
+  --glow: 0 0 24px rgba(34, 211, 238, 0.18);
 }
 
 *,
@@ -25,13 +37,33 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100dvh;
-  background: var(--bg);
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(34, 211, 238, 0.13), transparent 60%),
+    radial-gradient(900px 480px at 100% 0%, rgba(245, 201, 107, 0.10), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
+/* Grille de sol holographique */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
+}
+
 .app-shell {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -42,26 +74,70 @@ body {
   gap: 12px;
 }
 
+/* ---------- En-tête ---------- */
 .topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 14px;
+  padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
   border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--glow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.emblem {
+  flex: 0 0 auto;
+  width: clamp(44px, 8vw, 58px);
+  height: auto;
+  filter: drop-shadow(0 0 8px rgba(245, 201, 107, 0.45));
+}
+
+.emblem-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  transform-origin: center;
+  animation: spin 40s linear infinite;
+}
+
+.emblem-fill {
+  fill: var(--gold);
+}
+
+.kicker {
+  margin: 0 0 4px;
+  font-size: clamp(0.66rem, 1.4vw, 0.76rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
 .brand h1 {
   margin: 0;
-  font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+  font-size: clamp(1.2rem, 2.8vw, 1.6rem);
   line-height: 1.2;
+  background: linear-gradient(90deg, var(--text), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .subtitle {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   font-size: clamp(0.82rem, 1.6vw, 0.95rem);
   color: var(--muted);
 }
@@ -74,15 +150,18 @@ body {
 }
 
 .badge {
-  padding: 6px 10px;
+  padding: 6px 12px;
   border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  color: var(--gold);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
+/* ---------- Boutons ---------- */
 .btn {
   border: 1px solid transparent;
   border-radius: 10px;
@@ -92,12 +171,17 @@ body {
   cursor: pointer;
   color: var(--text);
   background: var(--surface-2);
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
   touch-action: manipulation;
 }
 
 .btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+  filter: brightness(1.1);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
@@ -106,12 +190,13 @@ body {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #3b82f6);
+  color: #031018;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: linear-gradient(135deg, var(--accent-hover), #2563eb);
 }
 
 .btn-secondary {
@@ -121,7 +206,7 @@ body {
 .btn-danger {
   background: color-mix(in srgb, var(--danger) 22%, var(--surface-2));
   border-color: color-mix(in srgb, var(--danger) 55%, transparent);
-  color: #fecaca;
+  color: #fecdd3;
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -129,12 +214,49 @@ body {
   color: #fff;
 }
 
+/* ---------- Frise 2006 → 2046 ---------- */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.timeline-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--accent));
+  opacity: 0.7;
+}
+
+.timeline-track::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  transform: translateY(-50%);
+  animation: travel 6s ease-in-out infinite alternate;
+}
+
+/* ---------- Verdict ---------- */
 .verdict-banner {
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-radius: var(--radius);
   font-weight: 700;
   text-align: center;
   border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .verdict-banner.hidden {
@@ -144,15 +266,26 @@ body {
 .verdict-banner.human {
   background: color-mix(in srgb, var(--human) 20%, var(--surface));
   border-color: var(--human);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--human) 35%, transparent);
 }
 
 .verdict-banner.ai {
   background: color-mix(in srgb, var(--ai) 22%, var(--surface));
   border-color: var(--ai);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ai) 35%, transparent);
 }
 
 .verdict-banner.aborted {
   background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* ---------- Salle / fil de discussion ---------- */
+.hall-label {
+  margin: 4px 4px -4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -162,11 +295,14 @@ body {
   flex-direction: column;
   gap: 10px;
   overflow-y: auto;
-  padding: 14px;
-  background: var(--surface);
+  padding: 16px;
+  background:
+    linear-gradient(180deg, rgba(34, 211, 238, 0.04), transparent 30%),
+    var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   min-height: 260px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
 }
 
 .msg {
@@ -177,19 +313,24 @@ body {
   font-size: clamp(0.92rem, 1.5vw, 1rem);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  animation: materialize 0.35s ease both;
 }
 
+/* Le Conservateur : panneau holographique doré */
 .msg.detective {
   align-self: flex-start;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(245, 201, 107, 0.12), rgba(34, 211, 238, 0.06));
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border));
+  border-left: 3px solid var(--gold);
   border-bottom-left-radius: 4px;
 }
 
+/* Le visiteur : message cyan */
 .msg.user {
   align-self: flex-end;
-  background: var(--accent);
-  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #3b82f6);
+  color: #031018;
+  font-weight: 500;
   border-bottom-right-radius: 4px;
 }
 
@@ -212,6 +353,7 @@ body {
   -webkit-user-select: text;
 }
 
+/* ---------- Zone de saisie ---------- */
 .composer {
   display: flex;
   align-items: flex-end;
@@ -221,6 +363,8 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .composer textarea {
@@ -239,9 +383,14 @@ body {
   line-height: 1.4;
 }
 
+.composer textarea::placeholder {
+  color: var(--muted);
+}
+
 .composer textarea:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+  box-shadow: var(--glow);
 }
 
 .composer .btn-primary {
@@ -250,7 +399,46 @@ body {
   flex-shrink: 0;
 }
 
-/* Tablette & Mobile */
+/* ---------- Pied : souvenirs qui s'effacent ---------- */
+.memory-fade {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  animation: fade 5s ease-in-out infinite alternate;
+}
+
+/* ---------- Animations ---------- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes travel {
+  from { left: 0; }
+  to   { left: calc(100% - 8px); }
+}
+
+@keyframes materialize {
+  from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes fade {
+  from { opacity: 0.9; }
+  to   { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Tablette & Mobile ---------- */
 @media (max-width: 640px) {
   .app-shell {
     padding: 8px;
@@ -258,8 +446,12 @@ body {
   }
 
   .topbar {
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .brand {
+    align-items: flex-start;
   }
 
   .controls {
