@@ -11,3 +11,15 @@ Le joueur passe un interrogatoire de **5 à 8 tours** face au **Conservateur** d
   * télémétrie côté client (`pasted`, `tabSwitches`, `backspaces`, `typingMs`, `isTrusted`) ;
   * piège DOM invisible réservé aux bots/agents (`ai-trap`) et mot-piège aléatoire par session.
 * **Interrogatoire dynamique** : prompt système orienté enquête, angles variés à chaque tour via le moteur côté serveur (`<<<MOTEUR: ...>>>`) et bascule automatique entre modèles Gemini (`gemini-3.5-flash-lite` puis `gemini-2.5-flash-lite` par défaut).
+
+## Installation en local
+
+### Prérequis
+* **Node.js** (version 18 ou supérieure recommandée, testé sur Node.js v24) et **npm**.
+* Une clé **Gemini API** (`GEMINI_API_KEY`).
+
+### Étapes
+1. Cloner le dépôt et se placer dans le dossier du projet :
+   ```bash
+   git clone <url-du-depot>
+   cd to_AI_or_not_to_BE
