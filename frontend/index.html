@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To IA or not to BE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <h1>To IA or not to BE</h1>
+        <p class="subtitle">Interrogatoire en cours — prouve que tu es humain.</p>
+      </div>
+      <div class="meta">
+        <span id="turn-badge" class="badge">Tour 0/8</span>
+        <button id="restart-btn" type="button" class="btn-secondary">Recommencer</button>
+        <button id="quit-btn" type="button" class="btn-danger">Quitter</button>
+      </div>
+    </header>
+
+    <section id="chat" class="chat" aria-live="polite"></section>
+
+    <div id="verdict-banner" class="verdict hidden"></div>
+
+    <form id="chat-form" class="input-bar">
+      <textarea
+        id="user-input"
+        rows="2"
+        placeholder="Écris ta réponse ici… (Entrée pour envoyer)"
+        autocomplete="off"
+        disabled
+      ></textarea>
+      <button id="send-btn" type="submit" disabled>Envoyer</button>
+    </form>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
