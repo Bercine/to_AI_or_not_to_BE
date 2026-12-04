@@ -12,6 +12,21 @@ Le joueur passe un interrogatoire de **5 à 8 tours** face au **Conservateur** d
   * piège DOM invisible réservé aux bots/agents (`ai-trap`) et mot-piège aléatoire par session.
 * **Interrogatoire dynamique** : prompt système orienté enquête, angles variés à chaque tour via le moteur côté serveur (`<<<MOTEUR: ...>>>`) et bascule automatique entre modèles Gemini (`gemini-3.5-flash-lite` puis `gemini-2.5-flash-lite` par défaut).
 
+## Structure du projet
+
+```text
+.
+├── backend/
+│   ├── prompt.js          # Prompt système du Conservateur
+│   ├── server.js          # Serveur Express, gestion des sessions, télémétrie et appel Gemini
+│   └── package.json
+└── frontend/
+    ├── index.html         # Structure de la page et éléments d'interface
+    ├── style.css          # Styles et adaptation mobile/desktop
+    ├── wait-indicator.js  # Indicateur de chargement pendant la réflexion
+    └── app.js             # Logique de chat, télémétrie et affichage du verdict
+```
+
 ## Installation en local
 
 ### Prérequis
@@ -21,5 +36,32 @@ Le joueur passe un interrogatoire de **5 à 8 tours** face au **Conservateur** d
 ### Étapes
 1. Cloner le dépôt et se placer dans le dossier du projet :
    ```bash
-   git clone <url-du-depot>
+   git clone [https://github.com/Bercine/to_AI_or_not_to_BE.git](https://github.com/Bercine/to_AI_or_not_to_BE.git)
    cd to_AI_or_not_to_BE
+   ```
+2. Installer les dépendances du serveur :
+   ```bash
+   cd backend
+   npm install
+   ```
+3. Créer un fichier `.env` dans `backend/` :
+   ```env
+   GEMINI_API_KEY=ta_cle_api_gemini
+   PORT=3000
+   ```
+   *(Variables optionnelles : `GEMINI_MODEL` et `GEMINI_FALLBACK_MODEL`.)*
+4. Lancer le serveur en local :
+   ```bash
+   node --watch server.js
+   ```
+   *(Ou `node server.js` sans rechargement automatique.)*
+5. Ouvrir `http://localhost:3000` dans le navigateur.
+
+## Déploiement (Render)
+
+* **Application en ligne** : `https://to-ai-or-not-to-be.onrender.com/`
+* **Dépôt** : branche `main` (déploiement manuel ou automatique sur Render après un `git push`).
+* **Root Directory** : `backend`
+* **Build Command** : `npm install`
+* **Start Command** : `node server.js`
+* **Variables d'environnement** : `GEMINI_API_KEY` (et optionnellement `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL`).
