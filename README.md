@@ -38,7 +38,7 @@ Le joueur passe un interrogatoire de **5 à 8 tours** face au **Conservateur** d
 ### Étapes
 1. Cloner le dépôt et se placer dans le dossier du projet :
    ```bash
-   git clone [https://github.com/Bercine/to_AI_or_not_to_BE.git](https://github.com/Bercine/to_AI_or_not_to_BE.git)
+   git clone https://github.com/Bercine/to_AI_or_not_to_BE.git
    cd to_AI_or_not_to_BE
    ```
 2. Installer les dépendances du serveur :
