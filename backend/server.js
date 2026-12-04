@@ -35,38 +35,27 @@ const TRAP_WORDS = [
   "bouteille",
 ];
 
-const STARTERS = [
-  "Quel est le truc le plus stupide que tu aies fait par pure flemme ?",
-  "Quel plat que tout le monde adore te dégoûte vraiment ?",
-  "Raconte une petite honte ou un moment gênant qui te revient sans raison.",
-  "Quel réflexe ou manie ridicule as-tu gardé depuis l'enfance ?",
-  "Quelle est la pire décision que tu aies prise cette année et comment tu la défends ?",
-  "Quelle odeur ou quel bruit te rend nostalgique sur le coup ?",
-  "Quel est le débat le plus inutile dans lequel tu t'es déjà pris la tête ?",
-  "Quel truc tu fais quand personne ne regarde mais que tu nierais si on te voyait ?",
+const OPENING_VIBES = [
+  "attaque directe et pince-sans-rire sur ce que fait un visiteur qui se retrouve bloqué devant un portique en 2046",
+  "entrée en matière légère et décalée autour d'un détail trivial du quotidien ou d'une mauvaise habitude",
+  "ouverture observatrice sur l'attitude, la patience ou l'impatience de quelqu'un qu'on soumet à un contrôle",
+  "accroche surprenante avec un petit paradoxe concret, sans question scolaire",
+  "accueil calme et ironique qui met tout de suite l'autre face à sa propre façon de répondre",
 ];
 
-const TURN_ANGLES = [
-  "Teste la cohérence d'un détail précis de sa réponse précédente.",
-  "Change de registre par rapport au tour d'avant pour éviter la routine.",
-  "Demande une précision concrète, chiffrée ou sensorielle plutôt qu'une généralité.",
-  "Prends-le légèrement à contre-pied sur ce qu'il vient d'affirmer.",
-  "Observe si sa façon d'écrire correspond à une réaction spontanée ou à une réponse préparée.",
+const IMPULSES = [
+  "Creuse ce qu'il vient de dire ou pointe une nuance dans sa formulation.",
+  "Change de terrain par rapport au tour précédent pour voir comment il s'adapte.",
+  "Demande un exemple concret ou un ressenti précis plutôt qu'une réponse vague.",
+  "Mets-le face à une petite contradiction ou une exaggeration de sa réponse.",
+  "Reste léger et incisif, sans formules répétitives.",
 ];
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const sessions = new Map();
 
-function pickTrapWord() {
-  return TRAP_WORDS[Math.floor(Math.random() * TRAP_WORDS.length)];
-}
-
-function pickStarter() {
-  return STARTERS[Math.floor(Math.random() * STARTERS.length)];
-}
-
-function pickTurnAngle(turn) {
-  return TURN_ANGLES[(turn - 1 + Math.floor(Math.random() * TURN_ANGLES.length)) % TURN_ANGLES.length];
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
 }
 
 function normalize(str) {
@@ -91,7 +80,7 @@ async function generateWithFallback(contents, retriesPerModel = 2) {
           contents,
           config: {
             systemInstruction: SYSTEM_PROMPT,
-            temperature: 1.15,
+            temperature: 1.1,
             topP: 0.95,
           },
         });
@@ -130,12 +119,12 @@ function analyzeTurn(message, telemetry = {}, trapWord) {
 
   if (trapWord && normalize(message).includes(normalize(trapWord))) {
     delta += 80;
-    reasons.push(`mot-piège "${trapWord}" détecté dans la réponse`);
+    reasons.push(`mot-piège "${trapWord}" repris dans la réponse`);
   }
 
   if (telemetry.isTrusted === false) {
     delta += 70;
-    reasons.push("frappe ou clic non humain (script/extension)");
+    reasons.push("événement non natif (script ou automatisation)");
   }
 
   if (telemetry.pasted === true && message.length >= 40) {
@@ -145,7 +134,7 @@ function analyzeTurn(message, telemetry = {}, trapWord) {
 
   if (typeof telemetry.tabSwitches === "number" && telemetry.tabSwitches > 0) {
     delta += 25;
-    reasons.push(`changement d'onglet (${telemetry.tabSwitches} fois)`);
+    reasons.push(`changement d'onglet (${telemetry.tabSwitches})`);
   }
 
   if (
@@ -156,7 +145,7 @@ function analyzeTurn(message, telemetry = {}, trapWord) {
     telemetry.typingMs < 3000
   ) {
     delta += 20;
-    reasons.push("longue réponse très rapide sans aucune correction");
+    reasons.push("réponse longue très rapide sans correction");
   }
 
   return { delta, reasons };
@@ -175,21 +164,25 @@ function parseModelReply(rawText) {
 }
 
 function buildEngineNote({ turn, suspicionScore, signals }) {
-  const parts = [`Tour ${turn}/${MAX_TURNS}.`, pickTurnAngle(turn)];
+  const parts = [`Échange ${turn}/${MAX_TURNS}.`, pickRandom(IMPULSES)];
 
   if (turn < MIN_TURNS) {
-    parts.push("Aucun verdict.");
+    parts.push("Pas de verdict à ce stade.");
   } else if (turn < MAX_TURNS) {
-    parts.push("Tu peux conclure avec [VERDICT: HUMAIN] ou [VERDICT: IA] si tu as assez d'éléments, sinon continue.");
+    parts.push(
+      "Tu peux conclure maintenant avec [VERDICT: HUMAIN] ou [VERDICT: IA] sur la dernière ligne si tu as tranché, sinon poursuis l'échange."
+    );
   } else {
-    parts.push("Dernier tour : rends ton verdict final et termine par [VERDICT: HUMAIN] ou [VERDICT: IA].");
+    parts.push(
+      "Dernier échange : rends ton verdict final et termine la dernière ligne par [VERDICT: HUMAIN] ou [VERDICT: IA]."
+    );
   }
 
   if (suspicionScore > 0) {
     const details = [...signals].join(" ; ");
-    parts.push(
-      `Indices télémétrie/pièges (score ${suspicionScore}/100) : ${details}. Exploite-les subtilement sans citer le score ni le code.`
-    );
+    parts.push(`Signaux détectés : ${details}.`);
+  } else {
+    parts.push("Aucun signal technique suspect détecté sur ce tour.");
   }
 
   return `<<<MOTEUR: ${parts.join(" ")}>>>`;
@@ -202,14 +195,14 @@ app.get("/api/health", (_req, res) => {
 app.post("/api/start", async (_req, res) => {
   try {
     const sessionId = crypto.randomUUID();
-    const trapWord = pickTrapWord();
-    const starterHint = pickStarter();
+    const trapWord = pickRandom(TRAP_WORDS);
+    const vibe = pickRandom(OPENING_VIBES);
 
     const initialUserTurn = {
       role: "user",
       parts: [
         {
-          text: `<<<MOTEUR: Début (tour 0/8). Accueille au portique et lance cette idée à ta façon : "${starterHint}" Aucun verdict.>>>`,
+          text: `<<<MOTEUR: Ouverture de partie. Invente une première réplique originale en suivant cette intention : ${vibe}. Aucun verdict.>>>`,
         },
       ],
     };
@@ -315,7 +308,7 @@ app.post("/api/chat", async (req, res) => {
     }
 
     if (session.turn >= MAX_TURNS && !verdict) {
-      verdict = session.suspicionScore >= 50 ? "IA" : "HUMAIN";
+      verdict = session.suspicionScore >= 40 ? "IA" : "HUMAIN";
     }
 
     if (verdict) {
